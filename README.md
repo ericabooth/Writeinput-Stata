@@ -28,7 +28,11 @@ Unlike standard data-sharing tools, `writeinput` v3.0.3 is engineered for **bit-
 
 ## 🛠️ Installation
 
-Install from GitHub in Stata:
+```stata
+ssc install writeinput
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install writeinput, from("https://raw.githubusercontent.com/ericabooth/Writeinput-Stata/main/") replace force
