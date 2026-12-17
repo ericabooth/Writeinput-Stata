@@ -85,9 +85,12 @@ layer of outer quotes is removed, so {cmd:header("** Project X")} and
 {cmd:precision(}{it:str}{cmd:)} controls numeric precision. {cmd:precision(hex)}
 writes every numeric variable in hexadecimal format ({cmd:%21x}), which is
 bit-for-bit exact when the data are read back. You can also pass a standard
-numeric format such as {cmd:precision(%20.0g)}. Without {cmd:precision()},
-values are still written exactly: doubles with up to 17 significant digits and
-floats with the fewest digits (up to 9) that read back to the same value. {p_end}
+numeric format such as {cmd:precision(%20.0g)}. Stata documents a {cmd:float}
+as having about 7 digits of accuracy and a {cmd:double} about 16 (see
+{help datatypes}). Writing a value so that it reads back exactly can take more
+digits than that, so without {cmd:precision()}, values are still written
+exactly: doubles with up to 17 significant digits and floats with the fewest
+digits (up to 9) that read back to the same value. {p_end}
 
 {p 4 8 2}
 {it:Extended Missings}: The command automatically detects and preserves 
