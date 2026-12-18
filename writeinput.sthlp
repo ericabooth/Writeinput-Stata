@@ -1,5 +1,5 @@
 {smcl}
-{* version 3.0.3 09nov2026}{...}
+{* version 3.0.3 18dec2026}{...}
 {hline}
 help for {hi:writeinput}
 {hline}
