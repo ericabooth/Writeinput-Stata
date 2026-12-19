@@ -34,15 +34,15 @@ help for {hi:writeinput}
 {title:Description}
 
 {p 4 4 2}
-{cmd:writeinput} (v3.0.3) is a robust utility for generating reproducible Stata
-{help input} code from data currently in memory. It is specifically designed to 
-facilitate sharing "Minimum Working Examples" (MWEs) on forums like Statalist 
-or technical support emails.
+{cmd:writeinput} (v3.0.3) generates reproducible Stata
+{help input} code from data currently in memory. It is designed for
+sharing "Minimum Working Examples" (MWEs) on forums like Statalist
+or in technical support emails.
 
 {p 4 4 2}
-Compared to version 1.x and 2.x, this version adds significant intelligence 
-regarding data precision (hexadecimal support), extended missing values (.a-.z), 
-and modern Stata 16+ features like {help frames}.
+Compared to versions 1.x and 2.x, this version adds handling of data precision
+(hexadecimal support), extended missing values (.a-.z), and Stata 16+ features
+such as {help frames}.
 
 {title:Output Options}
 
@@ -118,7 +118,7 @@ format. {p_end}
 
 {p 4 8 2}
 {cmd:maxobs(}{it:#}{cmd:)} caps the number of rows written (default 500). 
-Set to 0 to disable the limit. This prevents accidental massive file creation. {p_end}
+Set to 0 to disable the limit. This prevents writing a very large file by accident. {p_end}
 
 {p 4 8 2}
 {cmd:varlab} embeds variable labels as comments directly above the {cmd:input} line.
@@ -134,8 +134,8 @@ randomly drawn, reproducible subset of {it:#} observations. {it:#} must not be
 negative; 0 (the default) writes every observation. {p_end}
 
 {p 4 8 2}
-{cmd:generic} renames all output variables to v1, v2, ... to anonymize the 
-data structure while preserving the underlying logic. {p_end}
+{cmd:generic} renames all output variables to v1, v2, ... so the variable names
+do not reveal the source; the values are written unchanged. {p_end}
 
 {p 4 8 2}
 {cmd:markdown} wraps the results window output in a fenced code block with 

@@ -9,9 +9,9 @@
 
 ## 🚀 Overview
 
-`writeinput` is a robust utility designed to convert your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. This is the "gold standard" for sharing Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
+`writeinput` converts your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
 
-Unlike standard data-sharing tools, `writeinput` v3.0.3 is engineered for **bit-for-bit precision** and **structural safety**, ensuring that your example data re-loads exactly as intended across any platform.
+`writeinput` v3.0.3 writes numbers so that they read back exactly (**bit-for-bit** with `precision(hex)`) and writes strings so that quotes, `$`, and backticks are kept, so your example data reload as intended on any platform.
 
 ---
 
@@ -98,7 +98,7 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ## 📝 Changes
 
-- **3.0.3 (Nov 2026):** Quoted `header()` and `note()` text, as in the help's own example, is written without its outer quotes, so the generated do-file runs. String values with a line break, a trailing backtick, or a `` `" `` or `"'` pair inside are now restored exactly by `replace` lines instead of breaking the `input` block. `labels` keeps numeric codes that have no label text (they used to become empty). Floats round-trip at very small and very large magnitudes. `generic` no longer fails when the data already hold v1, v2, ... variables. `noclear` accepts the documented `nocl` abbreviation, `sample()` refuses negative counts, a `.do` elsewhere in the path no longer stops the extension being added, the stray `0` printed on every file write is gone, and the file link works for paths with spaces. README and help examples now run as written.
+- **3.0.3 (Nov 2026):** Quoted `header()` and `note()` text, as in the help's own example, is written without its outer quotes, so the generated do-file runs. String values with a line break, a trailing backtick, or a `` `" `` or `"'` pair inside are now restored exactly by `replace` lines instead of breaking the `input` block. `labels` keeps numeric codes that have no label text (they used to become empty). Floats round-trip at very small and very large magnitudes. `generic` no longer fails when the data already contain v1, v2, ... variables. `noclear` accepts the documented `nocl` abbreviation, `sample()` rejects negative counts, a `.do` elsewhere in the path no longer stops the extension being added, the stray `0` printed on every file write is gone, and the file link works for paths with spaces. README and help examples now run as written.
 - **3.0.2 (Nov 2026):** `frame(name)` now works when the variables exist only in the named frame (earlier versions checked the varlist against the current frame and stopped with "variable not found"). An error inside the named frame no longer leaves you switched into it.
 
 ---
@@ -112,4 +112,4 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 - 💼 [GitHub Profile](https://github.com/ericabooth)
 
 ## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License; see the [LICENSE](LICENSE) file for details.
