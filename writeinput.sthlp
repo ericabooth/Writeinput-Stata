@@ -172,6 +172,18 @@ in the current frame. You remain in your current frame afterward, even if
 {synopt:{cmd:r(varlist)}}The list of variables written{p_end}
 {synopt:{cmd:r(truncated)}}1 if maxobs was reached, 0 otherwise{p_end}
 
+{title:Companion book}
+
+{pstd}
+{cmd:writeinput} is used in Chapters 2 and 15 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Author}
 
 {p 4 4 2}Eric A. Booth{break} 

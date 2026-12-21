@@ -103,6 +103,14 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ---
 
+## Companion book
+
+`writeinput` is used in Chapters 2 and 15 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## 👤 Author
 
 **Eric A. Booth**
