@@ -28,6 +28,8 @@
 
 ## 🛠️ Installation
 
+Requires Stata 16 or later.
+
 ```stata
 ssc install writeinput
 ```
@@ -50,7 +52,7 @@ and `writeinput.sthlp` into your `personal/w/` folder.
 ## 📖 Usage Examples
 
 ### 1. The "Statalist Snippet"
-Generate a clean, reproducible snippet with value labels and formatted dates directly in your results window:
+Print a reproducible snippet in the Results window, with value labels written as text:
 ```stata
 sysuse auto, clear
 writeinput make mpg price foreign in 1/5, labels dryrun markdown

@@ -37,7 +37,7 @@ help for {hi:writeinput}
 {cmd:writeinput} (v3.0.3) generates reproducible Stata
 {help input} code from data currently in memory. It is designed for
 sharing "Minimum Working Examples" (MWEs) on forums like Statalist
-or in technical support emails.
+or in technical support emails. {cmd:writeinput} requires Stata 16 or later.
 
 {p 4 4 2}
 Compared to versions 1.x and 2.x, this version adds handling of data precision
@@ -138,10 +138,6 @@ negative; 0 (the default) writes every observation. {p_end}
 do not reveal the source; the values are written unchanged. {p_end}
 
 {p 4 8 2}
-{cmd:markdown} wraps the results window output in a fenced code block with 
-Stata syntax highlighting, ready for pasting into GitHub or Stack Overflow. {p_end}
-
-{p 4 8 2}
 {cmd:frame(}{it:name}{cmd:)} allows you to pull data from a specific Stata 16+ 
 frame without leaving your current workspace. The {it:varlist}, {cmd:if}, {cmd:in}, 
 and {cmd:sort()} all refer to the variables in frame {it:name}, which need not exist 
@@ -170,7 +166,7 @@ in the current frame. You remain in your current frame afterward, even if
 {synopt:{cmd:r(nobs)}}Number of observations written{p_end}
 {synopt:{cmd:r(nvars)}}Number of variables written{p_end}
 {synopt:{cmd:r(varlist)}}The list of variables written{p_end}
-{synopt:{cmd:r(truncated)}}1 if maxobs was reached, 0 otherwise{p_end}
+{synopt:{cmd:r(truncated)}}1 if rows were dropped because of {cmd:maxobs()}, 0 otherwise{p_end}
 
 {title:Companion book}
 
@@ -186,7 +182,7 @@ Booth, E. A., and E. Teas.  January 2027.
 
 {title:Author}
 
-{p 4 4 2}Eric A. Booth{break} 
+{p 4 4 2}Eric A. Booth, Sr Researcher, Texas 2036{break} 
          eric.a.booth@gmail.com{break}
          {browse "http://www.eric-booth.com"}
 
