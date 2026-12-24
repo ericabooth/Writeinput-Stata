@@ -6,7 +6,7 @@ adopath ++ "`c(pwd)'"
 set varabbrev off
 set linesize 120
 
-* --- (1) round-trip: string+numeric mix (the v3.0.0 blank-row bug) ----------
+* --- (1) round-trip: string+numeric mix -------------------------------------
 sysuse auto, clear
 keep in 1/3
 keep make price mpg
@@ -254,7 +254,7 @@ confirm file "`d'/out file.do"
 erase "`d'/out file.do"
 rmdir "`d'"
 
-* --- (14) 3.0.3 regressions ---------------------------------------------------
+* --- (14) header() and note() with quotes -------------------------------------
 * (14a) quoted header()/note() lose one layer of quotes; the file runs
 sysuse auto, clear
 tempfile f14
