@@ -100,8 +100,8 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ## 📝 Changes
 
-- **3.0.3 (Nov 2026):** Quoted `header()` and `note()` text, as in the help's own example, is written without its outer quotes, so the generated do-file runs. String values with a line break, a trailing backtick, or a `` `" `` or `"'` pair inside are now restored exactly by `replace` lines instead of breaking the `input` block. `labels` keeps numeric codes that have no label text (they used to become empty). Floats round-trip at very small and very large magnitudes. `generic` no longer fails when the data already contain v1, v2, ... variables. `noclear` accepts the documented `nocl` abbreviation, `sample()` rejects negative counts, a `.do` elsewhere in the path no longer stops the extension being added, the stray `0` printed on every file write is gone, and the file link works for paths with spaces. README and help examples now run as written.
-- **3.0.2 (Nov 2026):** `frame(name)` now works when the variables exist only in the named frame (earlier versions checked the varlist against the current frame and stopped with "variable not found"). An error inside the named frame no longer leaves you switched into it.
+- **3.0.3** (November 2026): `header()` and `note()` accept quoted text. String values with line breaks or quotation marks are restored exactly. `labels` keeps codes that have no label text. `generic` works with data that already contain `v1`, `v2`, and so on.
+- **3.0.2** (November 2026): `frame(name)` reads its variables from the named frame and returns you to your own frame.
 
 ---
 

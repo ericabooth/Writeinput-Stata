@@ -1,14 +1,10 @@
 *! writeinput - advanced dataset-to-input command generator
 *! Eric A. Booth <eric.a.booth@gmail.com>
 *! Version 3.0.3 : Nov 2026
-** Version 3.0.3 : Nov 2026 (fix: header()/note() lose their outer quotes; values
-**                input cannot hold verbatim (line breaks, a trailing backtick,
-**                `" or "' inside) are restored by replace lines; labels keeps
-**                unlabeled codes; floats round-trip at any magnitude; generic
-**                no longer collides with v# names; noclear abbreviates to
-**                nocl; sample() < 0 is refused; no stray 0 on file writes)
-** Version 3.0.2 : Nov 2026 (fix: frame() parses varlist/if/in inside the target
-**                frame, and the caller's frame is restored on any error)
+** Version 3.0.3 : Nov 2026 - header() and note() accept quoted text; strings with
+**                line breaks or quotation marks restored exactly; labels keeps
+**                codes without label text; generic works beside v1, v2, ...
+** Version 3.0.2 : Nov 2026 - frame() reads its variables from the named frame
 ** Version 3.0.1 : Jul 2026
 ** Version 3.0.0 : May 2026
 ** Version 2.0.0 : May 2026
