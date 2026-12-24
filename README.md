@@ -11,13 +11,13 @@
 
 `writeinput` converts your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
 
-`writeinput` v3.0.3 writes numbers so that they read back exactly (**bit-for-bit** with `precision(hex)`) and writes strings so that quotes, `$`, and backticks are kept, so your example data reload as intended on any platform.
+`writeinput` v3.0.3 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. The exception is a `double` smaller than about 0.0005 or larger than about 10^19 in absolute value: add `precision(hex)` when your data contain values like these and you need every digit.
 
 ---
 
 ## ✨ Key Features
 
-- **High Precision:** Numbers round-trip exactly by default; `precision(hex)` writes every numeric variable in hexadecimal (`%21x`) for bit-for-bit output.
+- **High Precision:** Integers, floats, and doubles between about 0.0005 and 10^19 in absolute value read back exactly. Other doubles are correct to about 15 significant digits. `precision(hex)` writes every numeric variable in hexadecimal (`%21x`), which is exact for every value.
 - **Extended Missings:** Automatically detects and preserves Stata's extended missing values (`.a` through `.z`).
 - **Safe Strings:** Uses compound double quotes (`` `" "' ``) to wrap all string data, so internal quotes, `$`, and backticks survive. The few values `input` cannot read even then (line breaks, a trailing backtick, or a `` `" `` or `"'` pair inside) are restored by a `replace` line after `end`.
 - **Workflow Integration:** Full support for Stata **Frames**, `if/in` qualifiers, and random `sample` drawing.
@@ -37,7 +37,7 @@ ssc install writeinput
 To install the development version from this repository instead:
 
 ```stata
-net install writeinput, from("https://raw.githubusercontent.com/ericabooth/Writeinput-Stata/main/") replace force
+net install writeinput, from("https://raw.githubusercontent.com/ericabooth/Writeinput-Stata/main/") replace
 discard
 which writeinput
 help writeinput

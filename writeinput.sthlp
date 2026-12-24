@@ -88,9 +88,12 @@ bit-for-bit exact when the data are read back. You can also pass a standard
 numeric format such as {cmd:precision(%20.0g)}. Stata documents a {cmd:float}
 as having about 7 digits of accuracy and a {cmd:double} about 16 (see
 {help datatypes}). Writing a value so that it reads back exactly can take more
-digits than that, so without {cmd:precision()}, values are still written
-exactly: doubles with up to 17 significant digits and floats with the fewest
-digits (up to 9) that read back to the same value. {p_end}
+digits than that. Without {cmd:precision()}, integers and floats are written so
+that they read back exactly (floats with the fewest digits, up to 9, that do),
+and doubles are written with {cmd:%21.0g}. That is exact for doubles between
+about 0.0005 and 1e19 in absolute value. Smaller and larger doubles can differ
+by up to about 5 parts in 1e15, so use {cmd:precision(hex)} when your data
+contain them and you need every digit. {p_end}
 
 {p 4 8 2}
 {it:Extended Missings}: The command automatically detects and preserves 
@@ -104,7 +107,7 @@ cannot be read by {cmd:input} even inside compound quotes: values that contain
 a line break, end in a backtick, or contain a backtick followed by a double
 quote or a double quote followed by an apostrophe. Such a value is written as
 an empty string in the {cmd:input} block and restored by a {cmd:replace} line
-after {cmd:end}, so the data still round-trip exactly. {p_end}
+after {cmd:end}, so the text still reads back exactly. {p_end}
 
 {p 4 8 2}
 {cmd:labels} writes value-labeled numeric variables as their label text.
