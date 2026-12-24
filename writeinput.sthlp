@@ -129,7 +129,8 @@ With {cmd:generic}, the comments still show the real labels. {p_end}
 
 {p 4 8 2}
 {cmd:sort(}{it:varlist}{cmd:)} sorts the observations by the specified variables 
-before writing, ensuring a consistent and logical order. {p_end}
+before writing. If rows can tie on those variables, end the list with a variable 
+that identifies each row, so that every run writes the rows in the same order. {p_end}
 
 {p 4 8 2}
 {cmd:sample(}{it:#}{cmd:)} and {cmd:seed(}{it:#}{cmd:)} allow you to write a 
