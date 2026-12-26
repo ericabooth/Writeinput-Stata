@@ -7,9 +7,10 @@ d usual way to post an example dataset on Statalist or Stack Overflow.
 d precision(hex) writes doubles in %21x format so that no digits are lost,
 d extended missing values are kept, and strings may contain quotation
 d marks and backticks. It works with frames, if and in, and random
-d samples. Variable labels can be added as comments, and value labels can
-d replace the codes. The result goes to a do-file, to the Results window
-d (dryrun), or to a code block for GitHub (markdown).
+d samples. At most 500 rows are written unless you change maxobs().
+d Variable labels can be added as comments, and value labels can replace
+d the codes. The result goes to a do-file, to the Results window (dryrun),
+d or to a code block for GitHub (markdown).
 d
 d Requires: Stata 16.0 or newer
 d
