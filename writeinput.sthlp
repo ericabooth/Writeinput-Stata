@@ -1,5 +1,5 @@
 {smcl}
-{* version 3.0.3 18dec2026}{...}
+{* version 3.0.4 25dec2026}{...}
 {hline}
 help for {hi:writeinput}
 {hline}
@@ -34,7 +34,7 @@ help for {hi:writeinput}
 {title:Description}
 
 {p 4 4 2}
-{cmd:writeinput} (v3.0.3) generates reproducible Stata
+{cmd:writeinput} (v3.0.4) generates reproducible Stata
 {help input} code from data currently in memory. It is designed for
 sharing "Minimum Working Examples" (MWEs) on forums like Statalist
 or in technical support emails. {cmd:writeinput} requires Stata 16 or later.
@@ -88,12 +88,10 @@ bit-for-bit exact when the data are read back. You can also pass a standard
 numeric format such as {cmd:precision(%20.0g)}. Stata documents a {cmd:float}
 as having about 7 digits of accuracy and a {cmd:double} about 16 (see
 {help datatypes}). Writing a value so that it reads back exactly can take more
-digits than that. Without {cmd:precision()}, integers and floats are written so
-that they read back exactly (floats with the fewest digits, up to 9, that do),
-and doubles are written with {cmd:%21.0g}. That is exact for doubles between
-about 0.0005 and 1e19 in absolute value. Smaller and larger doubles can differ
-by up to about 5 parts in 1e15, so use {cmd:precision(hex)} when your data
-contain them and you need every digit. {p_end}
+digits than that. Without {cmd:precision()}, every number is written so that it
+reads back exactly: a float with up to 9 significant digits, and a double with
+{cmd:%21.0g}, or in scientific notation with 17 significant digits when
+{cmd:%21.0g} would not read back to the same value. {p_end}
 
 {p 4 8 2}
 {it:Extended Missings}: The command automatically detects and preserves 
@@ -121,7 +119,8 @@ format. {p_end}
 
 {p 4 8 2}
 {cmd:maxobs(}{it:#}{cmd:)} caps the number of rows written (default 500). 
-Set to 0 to disable the limit. This prevents writing a very large file by accident. {p_end}
+Set to 0 to disable the limit. When rows are left out, a note in the Results
+window and a comment in the generated code say so. This prevents writing a very large file by accident. {p_end}
 
 {p 4 8 2}
 {cmd:varlab} embeds variable labels as comments directly above the {cmd:input} line.
@@ -129,8 +128,8 @@ With {cmd:generic}, the comments still show the real labels. {p_end}
 
 {p 4 8 2}
 {cmd:sort(}{it:varlist}{cmd:)} sorts the observations by the specified variables 
-before writing. If rows can tie on those variables, end the list with a variable 
-that identifies each row, so that every run writes the rows in the same order. {p_end}
+before writing. Rows that tie on those variables stay in the order they have in the
+data. {p_end}
 
 {p 4 8 2}
 {cmd:sample(}{it:#}{cmd:)} and {cmd:seed(}{it:#}{cmd:)} allow you to write a 

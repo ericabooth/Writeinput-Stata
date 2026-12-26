@@ -102,6 +102,35 @@ writeinput price using "`g4f'", replace precision(%12.4f)
 mata: st_local("fmt", strofreal(max(strpos(cat("`g4f'"), "4099.0000")) > 0))
 assert `fmt' == 1
 
+* doubles and floats of every size read back exactly
+clear
+set obs 4000
+set seed 20261225
+gen double d = (runiform() - .5) * 10^runiformint(-300, 300)
+gen float  f = (runiform() - .5) * 10^runiformint(-36, 36)
+replace d = .1 in 1
+replace d = c(maxdouble) in 2
+replace d = c(smallestdouble) in 3
+replace d = -1e-5 in 4
+replace d = 0 in 5
+replace d = .z in 6
+tempfile orig4b stub4b
+save "`orig4b'"
+loc g4b "`stub4b'.do"
+writeinput d f using "`g4b'", replace maxobs(0)
+qui do "`g4b'"
+cf _all using "`orig4b'"
+* sort() keeps tied rows in data order
+clear
+set obs 300
+gen byte g = mod(_n, 3)
+gen int  n = _n
+tempfile stub4s
+loc g4s "`stub4s'.do"
+writeinput g n using "`g4s'", replace sort(g)
+qui do "`g4s'"
+assert n > n[_n-1] if g == g[_n-1]
+
 * --- (5) dryrun prints the block (visible in batch logs) --------------------
 sysuse auto, clear
 keep in 1/3

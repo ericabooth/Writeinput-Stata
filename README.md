@@ -11,13 +11,13 @@
 
 `writeinput` converts your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
 
-`writeinput` v3.0.3 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. The exception is a `double` smaller than about 0.0005 or larger than about 10^19 in absolute value: add `precision(hex)` when your data contain values like these and you need every digit.
+`writeinput` v3.0.4 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly.
 
 ---
 
 ## ✨ Key Features
 
-- **High Precision:** Integers, floats, and doubles between about 0.0005 and 10^19 in absolute value read back exactly. Other doubles are correct to about 15 significant digits. `precision(hex)` writes every numeric variable in hexadecimal (`%21x`), which is exact for every value.
+- **High Precision:** Integers, floats, and doubles read back exactly. `precision(hex)` writes every numeric variable in hexadecimal (`%21x`), which shows every bit.
 - **Extended Missings:** Automatically detects and preserves Stata's extended missing values (`.a` through `.z`).
 - **Safe Strings:** Uses compound double quotes (`` `" "' ``) to wrap all string data, so internal quotes, `$`, and backticks survive. The few values `input` cannot read even then (line breaks, a trailing backtick, or a `` `" `` or `"'` pair inside) are restored by a `replace` line after `end`.
 - **Workflow Integration:** Full support for Stata **Frames**, `if/in` qualifiers, and random `sample` drawing.
@@ -89,8 +89,8 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 | `labels` | Decode value labels into strings; values without a label keep their code. |
 | `dates` | Format date/time variables as strings. |
 | `precision(hex)` or `precision(%fmt)` | Hexadecimal (`%21x`) for every numeric variable, or a numeric format of your choice. |
-| `maxobs(#)` | Cap the number of rows (default 500; 0 removes the cap). |
-| `sort(varlist)` | Sort the rows before writing. |
+| `maxobs(#)` | Cap the number of rows (default 500; 0 removes the cap). A note says when rows are left out. |
+| `sort(varlist)` | Sort the rows before writing. Tied rows stay in their order in the data. |
 | `sample(#)` / `seed(#)` | Write a reproducible random subset of # rows. |
 | `varlab` | Embed variable labels as comments. |
 | `generic` | Anonymize variables as v1, v2, ... (with `varlab`, the real labels are still written). |
@@ -100,6 +100,7 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ## 📝 Changes
 
+- **3.0.4** (December 2026): A `double` of any size is written so that it reads back exactly. A note says how many rows `maxobs()` leaves out. `sort()` keeps tied rows in their order in the data.
 - **3.0.3** (November 2026): `header()` and `note()` accept quoted text. String values with line breaks or quotation marks are restored exactly. `labels` keeps codes that have no label text. `generic` works with data that already contain `v1`, `v2`, and so on.
 - **3.0.2** (November 2026): `frame(name)` reads its variables from the named frame and returns you to your own frame.
 

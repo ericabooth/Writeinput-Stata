@@ -1,6 +1,9 @@
 *! writeinput - advanced dataset-to-input command generator
 *! Eric A. Booth <eric.a.booth@gmail.com>
-*! Version 3.0.3 : Nov 2026
+*! Version 3.0.4 : Dec 2026
+** Version 3.0.4 : Dec 2026 - doubles of every size are written so that they read
+**                back exactly; a note shows how many rows maxobs() left out;
+**                sort() keeps tied rows in their order in the data
 ** Version 3.0.3 : Nov 2026 - header() and note() accept quoted text; strings with
 **                line breaks or quotation marks restored exactly; labels keeps
 **                codes without label text; generic works beside v1, v2, ...
@@ -97,11 +100,13 @@ program define _writeinput_body, rclass
         }
 
         *-- Handle Sort
-        if "`sort'" != "" sort `sort'
+        if "`sort'" != "" sort `sort', stable
 
         *-- Handle Maxobs
         loc truncated = 0
         if `maxobs' > 0 & _N > `maxobs' {
+            noi di as txt "(note: only the first `maxobs' of " _N ///
+                " observations are written; see maxobs())"
             keep in 1/`maxobs'
             loc truncated = 1
         }
@@ -218,11 +223,18 @@ string scalar _writeinput_num(real scalar x, string scalar type,
     // defaults are round-trip exact: %12.0g covers byte/int/long, doubles
     // need up to 17 significant digits, and a float gets the shortest of
     // %12.0g / 8 / 9 significant digits that reads back to the same float
-    if (type == "double") return(strofreal(x, "%21.0g"))
+    if (type == "double") {
+        s = strofreal(x, "%21.0g")
+        if (!missing(x)) {
+            if (strtoreal(s) != x) s = strofreal(x, "%24.16e")
+        }
+        return(s)
+    }
     s = strofreal(x, "%12.0g")
     if (type == "float" & !missing(x)) {
         if (floatround(strtoreal(s)) != x) s = strofreal(x, "%15.8g")
         if (floatround(strtoreal(s)) != x) s = strofreal(x, "%16.9g")
+        if (floatround(strtoreal(s)) != x) s = strofreal(x, "%16.8e")
     }
     return(s)
 }
