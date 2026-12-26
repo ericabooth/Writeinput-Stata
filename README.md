@@ -11,7 +11,7 @@
 
 `writeinput` converts your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
 
-`writeinput` v3.0.5 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. It writes values and variable names; value labels, display formats, and notes are not written.
+`writeinput` v3.0.6 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. It writes values and variable names; value labels, display formats, and notes are not written.
 
 ---
 
@@ -19,7 +19,7 @@
 
 - **High Precision:** Integers, floats, and doubles read back exactly. `precision(hex)` writes every numeric variable in hexadecimal (`%21x`), which shows every bit.
 - **Extended Missings:** Automatically detects and preserves Stata's extended missing values (`.a` through `.z`).
-- **Safe Strings:** Uses compound double quotes (`` `" "' ``) to wrap all string data, so internal quotes, `$`, and backticks survive. The few values `input` cannot read even then (line breaks, tabs and other control characters, a trailing backtick, or a `` `" `` or `"'` pair inside) are restored by `replace` lines after `end`.
+- **Safe Strings:** Uses compound double quotes (`` `" "' ``) to wrap all string data, so internal quotes, `$`, and backticks survive. The few values `input` cannot read even then (line breaks, tabs and other control characters, a trailing backtick, a `` `" `` or `"'` pair inside, text that is not valid UTF-8, or `/*` or `//` after a value that starts with an apostrophe) are restored by `replace` lines after `end`.
 - **Workflow Integration:** Full support for Stata **Frames**, `if/in` qualifiers, and random `sample` drawing.
 - **Metadata Preservation:** Optionally embed variable labels as comments and decode value labels into the example.
 - **Output Targets:** Write to a `.do` file, the results window (`dryrun`), or as a fenced code block for GitHub/Markdown (`markdown`).
@@ -99,6 +99,7 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ## Changes
 
+- **3.0.6** (December 2026): Text that is not valid UTF-8 is restored exactly. `varlab` and `note()` accept text that contains comment marks or line breaks.
 - **3.0.5** (December 2026): Text with tabs, control characters, or many lines is restored exactly. `precision()` accepts only formats that `input` can read. `seed()` restores the state of the random-number generator.
 - **3.0.4** (December 2026): A `double` of any size is written so that it reads back exactly. A note says how many rows `maxobs()` leaves out. `sort()` keeps tied rows in their order in the data.
 - **3.0.3** (November 2026): `header()` and `note()` accept quoted text. String values with line breaks or quotation marks are restored exactly. `labels` keeps codes that have no label text. `generic` works with data that already contain `v1`, `v2`, and so on.

@@ -1,6 +1,8 @@
 *! writeinput - advanced dataset-to-input command generator
 *! Eric A. Booth <eric.a.booth@gmail.com>
-*! Version 3.0.5 : Dec 2026
+*! Version 3.0.6 : Dec 2026
+** Version 3.0.6 : Dec 2026 - text that is not valid UTF-8 is written byte by byte;
+**                varlab and note() accept text with comment marks
 ** Version 3.0.5 : Dec 2026 - strings with tabs and long text of many lines are
 **                written exactly; dates accepts variable names of any length;
 **                precision() takes formats that input can read; seed() leaves
@@ -291,6 +293,7 @@ real scalar _writeinput_unsafe(string scalar s)
 
     b = ascii(s)
     if (any(b :< 32) | any(b :== 127) | any(b :== 255)) return(1)
+    if (ustrinvalidcnt(s))                         return(1)
     if (strpos(s, char(96) + char(34)))            return(1)
     if (strpos(s, char(34) + char(39)))            return(1)
     if (strlen(s) > 0) {
@@ -309,9 +312,10 @@ string colvector _writeinput_fix(string scalar v, real scalar obs,
 {
     string colvector out
     string scalar    e, run, c, q
-    real scalar      i, b, n, L
+    real scalar      i, b, n, L, bad
 
     q   = char(34)
+    bad = ustrinvalidcnt(s) > 0
     out = J(0, 1, "")
     e   = run = ""
     n   = 0
@@ -320,7 +324,7 @@ string colvector _writeinput_fix(string scalar v, real scalar obs,
         c = substr(s, i, 1)
         b = ascii(c)
         if (b < 32 | b == 127 | b == 255 | b == 96 | b == 34 | b == 39 | b == 36 |
-            b == 92) {
+            b == 92 | (bad & b > 127)) {
             if (run != "") {
                 e = e + (e != "" ? " + " : "") + q + run + q
                 run = ""
@@ -341,13 +345,25 @@ string colvector _writeinput_fix(string scalar v, real scalar obs,
     return(out)
 }
 
+// text for a ** comment line: on one line, and without the marks that would
+// make Stata read the lines after it as part of the comment
+string scalar _writeinput_cmt(string scalar s)
+{
+    string scalar t
+
+    t = subinstr(subinstr(s, char(13), " "), char(10), " ")
+    t = subinstr(t, "/*", "/ *")
+    while (strpos(t, "///")) t = subinstr(t, "///", "// /")
+    return(t)
+}
+
 void _writeinput_emit()
 {
     string scalar    fn, dry, md, prec, s, line, cqo, cqc, v
     string rowvector vars
     string colvector fixes
     real rowvector   idx
-    real scalar      fh, scrn, i, j, nv, N
+    real scalar      fh, scrn, i, j, nv, N, ap
 
     fn   = st_local("using")
     dry  = st_local("dryrun")
@@ -394,7 +410,7 @@ void _writeinput_emit()
             s = st_varlabel(idx[j])
             if (s != "") {
                 _writeinput_put(fh, scrn,
-                    "** var: " + vars[j] + "  label: " + s)
+                    "** var: " + vars[j] + "  label: " + _writeinput_cmt(s))
             }
         }
     }
@@ -406,10 +422,15 @@ void _writeinput_emit()
     fixes = J(0, 1, "")
     for (i=1; i<=N; i++) {
         line = ""
+        ap   = 0
         for (j=1; j<=nv; j++) {
             if (st_isstrvar(idx[j])) {
                 v = st_sdata(i, idx[j])
-                if (_writeinput_unsafe(v)) {
+                // after a value that starts with an apostrophe, Stata reads
+                // comment marks on the same row as the start of a comment
+                if (substr(v, 1, 1) == char(39)) ap = 1
+                if (_writeinput_unsafe(v) |
+                    (ap & (strpos(v, "/*") | strpos(v, "//")))) {
                     s = cqo + cqc
                     fixes = fixes \ _writeinput_fix(vars[j], i, v)
                 }
@@ -428,7 +449,7 @@ void _writeinput_emit()
     _writeinput_put(fh, scrn, "end")
     for (i=1; i<=rows(fixes); i++) _writeinput_put(fh, scrn, fixes[i])
     s = _writeinput_unq(st_local("note"))
-    if (s != "") _writeinput_put(fh, scrn, "** " + s)
+    if (s != "") _writeinput_put(fh, scrn, "** " + _writeinput_cmt(s))
     if (st_local("truncated") == "1") {
         _writeinput_put(fh, scrn,
             "** Truncated to " + st_local("maxobs") + " observations")

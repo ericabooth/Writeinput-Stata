@@ -1,5 +1,5 @@
 {smcl}
-{* version 3.0.5 27dec2026}{...}
+{* version 3.0.6 27dec2026}{...}
 {hline}
 help for {hi:writeinput}
 {hline}
@@ -34,7 +34,7 @@ help for {hi:writeinput}
 {title:Description}
 
 {p 4 4 2}
-{cmd:writeinput} (v3.0.5) generates reproducible Stata
+{cmd:writeinput} (v3.0.6) generates reproducible Stata
 {help input} code from data currently in memory. It is designed for
 sharing "Minimum Working Examples" (MWEs) on forums like Statalist
 or in technical support emails. {cmd:writeinput} requires Stata 16 or later.
@@ -80,7 +80,8 @@ layer of outer quotes is removed, so {cmd:header("** Project X")} and
 
 {p 4 8 2}
 {cmd:note(}{it:string}{cmd:)} writes {it:string} as a {cmd:**} comment after
-{cmd:end}. One layer of outer quotes is removed. {p_end}
+{cmd:end}. One layer of outer quotes is removed, and comment marks are written
+as under {cmd:varlab}. {p_end}
 
 {title:Robustness & Correctness Options}
 
@@ -107,9 +108,10 @@ extended missing values (.a, .b, ..., .z). {p_end}
 compound double quotes ({cmd:`"}...{cmd:"'}), so internal double quotes,
 apostrophes, dollar signs, and backticks are written verbatim. A few values
 cannot be read by {cmd:input} even inside compound quotes: values that contain
-a line break, a tab, or another control character, end in a backtick, or contain
+a line break, a tab, or another control character, end in a backtick, contain
 a backtick followed by a double quote or a double quote followed by an
-apostrophe. Such a value is written as an empty string in the {cmd:input} block
+apostrophe, or are not valid UTF-8 (see {help unicode}). The same holds for
+{cmd:/*} or {cmd://} after a value that starts with an apostrophe in the same row. Such a value is written as an empty string in the {cmd:input} block
 and restored by {cmd:replace} lines after {cmd:end}, so the text still reads
 back exactly. {p_end}
 
@@ -130,7 +132,9 @@ window and a comment in the generated code say so. {p_end}
 
 {p 4 8 2}
 {cmd:varlab} embeds variable labels as comments directly above the {cmd:input} line.
-With {cmd:generic}, the comments still show the real labels. {p_end}
+With {cmd:generic}, the comments still show the real labels. A line break in a
+label is written as a blank, {cmd:/*} as {cmd:/ *}, and {cmd:///} as {cmd:// /}, so that
+the generated code runs. {p_end}
 
 {p 4 8 2}
 {cmd:sort(}{it:varlist}{cmd:)} sorts the observations by the specified variables 
