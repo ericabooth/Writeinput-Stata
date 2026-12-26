@@ -1,5 +1,5 @@
 {smcl}
-{* version 3.0.4 25dec2026}{...}
+{* version 3.0.5 27dec2026}{...}
 {hline}
 help for {hi:writeinput}
 {hline}
@@ -34,10 +34,12 @@ help for {hi:writeinput}
 {title:Description}
 
 {p 4 4 2}
-{cmd:writeinput} (v3.0.4) generates reproducible Stata
+{cmd:writeinput} (v3.0.5) generates reproducible Stata
 {help input} code from data currently in memory. It is designed for
 sharing "Minimum Working Examples" (MWEs) on forums like Statalist
 or in technical support emails. {cmd:writeinput} requires Stata 16 or later.
+It writes values and variable names. Value labels, display formats, notes, and
+the sort order are not written; {cmd:labels} and {cmd:varlab} add the label text.
 
 {p 4 4 2}
 Compared to versions 1.x and 2.x, this version adds handling of data precision
@@ -60,7 +62,8 @@ appended block starts with its own {cmd:clear} line (unless {cmd:noclear} is
 given), so running the whole file leaves the last block's data in memory. {p_end}
 
 {p 4 8 2}
-{cmd:dryrun} prints the generated code in the Results window. {p_end}
+{cmd:dryrun} prints the generated code in the Results window. The window wraps
+lines that are wider than it is, so use {cmd:using} for data with long text. {p_end}
 
 {p 4 8 2}
 {cmd:markdown} prints the code in the Results window inside a fenced code block
@@ -85,7 +88,9 @@ layer of outer quotes is removed, so {cmd:header("** Project X")} and
 {cmd:precision(}{it:str}{cmd:)} controls numeric precision. {cmd:precision(hex)}
 writes every numeric variable in hexadecimal format ({cmd:%21x}), which is
 bit-for-bit exact when the data are read back. You can also pass a standard
-numeric format such as {cmd:precision(%20.0g)}. Stata documents a {cmd:float}
+numeric format such as {cmd:precision(%20.0g)}; a rounding format rounds the
+values. Formats that {cmd:input} cannot read back (commas and date formats) stop
+the command with r(120). Stata documents a {cmd:float}
 as having about 7 digits of accuracy and a {cmd:double} about 16 (see
 {help datatypes}). Writing a value so that it reads back exactly can take more
 digits than that. Without {cmd:precision()}, every number is written so that it
@@ -102,10 +107,11 @@ extended missing values (.a, .b, ..., .z). {p_end}
 compound double quotes ({cmd:`"}...{cmd:"'}), so internal double quotes,
 apostrophes, dollar signs, and backticks are written verbatim. A few values
 cannot be read by {cmd:input} even inside compound quotes: values that contain
-a line break, end in a backtick, or contain a backtick followed by a double
-quote or a double quote followed by an apostrophe. Such a value is written as
-an empty string in the {cmd:input} block and restored by a {cmd:replace} line
-after {cmd:end}, so the text still reads back exactly. {p_end}
+a line break, a tab, or another control character, end in a backtick, or contain
+a backtick followed by a double quote or a double quote followed by an
+apostrophe. Such a value is written as an empty string in the {cmd:input} block
+and restored by {cmd:replace} lines after {cmd:end}, so the text still reads
+back exactly. {p_end}
 
 {p 4 8 2}
 {cmd:labels} writes value-labeled numeric variables as their label text.
@@ -120,7 +126,7 @@ format. {p_end}
 {p 4 8 2}
 {cmd:maxobs(}{it:#}{cmd:)} caps the number of rows written (default 500). 
 Set to 0 to disable the limit. When rows are left out, a note in the Results
-window and a comment in the generated code say so. This prevents writing a very large file by accident. {p_end}
+window and a comment in the generated code say so. {p_end}
 
 {p 4 8 2}
 {cmd:varlab} embeds variable labels as comments directly above the {cmd:input} line.
@@ -134,7 +140,8 @@ data. {p_end}
 {p 4 8 2}
 {cmd:sample(}{it:#}{cmd:)} and {cmd:seed(}{it:#}{cmd:)} allow you to write a 
 randomly drawn, reproducible subset of {it:#} observations. {it:#} must not be
-negative; 0 (the default) writes every observation. {p_end}
+negative; 0 (the default) writes every observation. With {cmd:seed()}, the state
+of your random-number generator is restored afterward. {p_end}
 
 {p 4 8 2}
 {cmd:generic} renames all output variables to v1, v2, ... so the variable names

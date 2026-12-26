@@ -1,6 +1,10 @@
 *! writeinput - advanced dataset-to-input command generator
 *! Eric A. Booth <eric.a.booth@gmail.com>
-*! Version 3.0.4 : Dec 2026
+*! Version 3.0.5 : Dec 2026
+** Version 3.0.5 : Dec 2026 - strings with tabs and long text of many lines are
+**                written exactly; dates accepts variable names of any length;
+**                precision() takes formats that input can read; seed() leaves
+**                the random-number state as it was
 ** Version 3.0.4 : Dec 2026 - doubles of every size are written so that they read
 **                back exactly; a note shows how many rows maxobs() left out;
 **                sort() keeps tied rows in their order in the data
@@ -83,7 +87,15 @@ program define _writeinput_body, rclass
             di as err "invalid precision() format: `precision'"
             exit 120
         }
+        *-- input reads plain numbers only: no commas, dates, or binary codes
+        if regexm("`precision'", "[,cdtsHL]") {
+            di as err "precision() format `precision' writes text that input cannot read as a number"
+            exit 120
+        }
     }
+
+    *-- input accepts each variable once
+    loc varlist : list uniq varlist
 
     *-- Filter data (novarlist: rows with missing values must be kept,
     *-- else they silently vanish from the serialized dataset)
@@ -95,8 +107,13 @@ program define _writeinput_body, rclass
 
         *-- Handle Sample/Seed
         if `sample' > 0 {
-            if `seed' > 0 set seed `seed'
+            if `seed' > 0 {
+                *-- draw from seed(), then put the caller's state back
+                loc rngnow = c(rngstate)
+                set seed `seed'
+            }
             sample `sample', count
+            if `seed' > 0 set rngstate `rngnow'
         }
 
         *-- Handle Sort
@@ -160,10 +177,12 @@ program define _writeinput_body, rclass
             foreach v in `varlist' {
                 loc fmt : format `v'
                 if strpos("`fmt'", "t") | strpos("`fmt'", "d") {
-                    tempvar `v'_str
-                    gen str ``v'_str' = string(`v', "`fmt'")
+                    tempvar dstr
+                    gen str `dstr' = string(`v', "`fmt'")
+                    loc vl : variable label `v'
+                    label variable `dstr' `"`macval(vl)'"'
                     drop `v'
-                    rename ``v'_str' `v'
+                    rename `dstr' `v'
                 }
             }
         }
@@ -179,9 +198,9 @@ program define _writeinput_body, rclass
         *-- header(), and note() text reach the output via st_local()/
         *-- st_sdata(), which the macro processor never re-expands, so
         *-- $, `, and embedded quotes in the data survive verbatim.
-        *-- Values that input cannot hold verbatim (a line break, a
-        *-- trailing backtick, or a backtick-quote or quote-apostrophe pair)
-        *-- are written as "" in the input block and restored by a replace
+        *-- Values that input cannot hold verbatim (a line break, a tab or
+        *-- other control character, a trailing backtick, or a backtick-quote
+        *-- or quote-apostrophe pair) are written as "" in the input block and restored by a replace
         *-- line after end, built from char() pieces.
         loc file_mode = cond("`append'" != "", "a", "w")
         noi mata: _writeinput_emit()
@@ -205,11 +224,17 @@ end
 version 16
 mata:
 
-// write one generated line to the file and/or the screen
+// write one generated line to the file and/or the screen (braces are written
+// as SMCL characters, so that the screen shows the text itself)
 void _writeinput_put(real scalar fh, real scalar scrn, string scalar s)
 {
     if (fh >= 0) fput(fh, s)
-    if (scrn) printf("{txt}%s\n", s)
+    if (scrn) {
+        s = subinstr(s, "{", char(1))
+        s = subinstr(s, "}", "{c )-}")
+        s = subinstr(s, char(1), "{c -(}")
+        printf("{txt}%s\n", s)
+    }
 }
 
 // serialize one numeric value; strofreal() maps ., .a, ... correctly
@@ -262,7 +287,10 @@ string scalar _writeinput_unq(string scalar s)
 // 1 if input cannot read s verbatim inside compound double quotes
 real scalar _writeinput_unsafe(string scalar s)
 {
-    if (strpos(s, char(10)) | strpos(s, char(13))) return(1)
+    real rowvector b
+
+    b = ascii(s)
+    if (any(b :< 32) | any(b :== 127) | any(b :== 255)) return(1)
     if (strpos(s, char(96) + char(34)))            return(1)
     if (strpos(s, char(34) + char(39)))            return(1)
     if (strlen(s) > 0) {
@@ -271,34 +299,45 @@ real scalar _writeinput_unsafe(string scalar s)
     return(0)
 }
 
-// a Stata string expression that rebuilds s exactly when the do-file runs:
-// quote, macro, escape and line-break bytes become char() calls, and the
-// other bytes go in plain double quotes (UTF-8 multibyte text never
-// contains these ASCII bytes, so a byte scan is safe)
-string scalar _writeinput_expr(string scalar s)
+// replace lines that rebuild s exactly when the do-file runs: quote, macro,
+// escape and control bytes become char() calls, and the other bytes go in plain
+// double quotes (UTF-8 multibyte text never contains these ASCII bytes, so a
+// byte scan is safe).  A long value takes several lines, because Stata limits
+// the length of one expression.
+string colvector _writeinput_fix(string scalar v, real scalar obs,
+    string scalar s)
 {
-    string scalar out, run, c
-    real scalar   i, b
+    string colvector out
+    string scalar    e, run, c, q
+    real scalar      i, b, n, L
 
-    out = ""
-    run = ""
-    for (i = 1; i <= strlen(s); i++) {
+    q   = char(34)
+    out = J(0, 1, "")
+    e   = run = ""
+    n   = 0
+    L   = strlen(s)
+    for (i = 1; i <= L; i++) {
         c = substr(s, i, 1)
         b = ascii(c)
-        if (b == 96 | b == 34 | b == 39 | b == 36 | b == 92 |
-            b == 10 | b == 13) {
+        if (b < 32 | b == 127 | b == 255 | b == 96 | b == 34 | b == 39 | b == 36 |
+            b == 92) {
             if (run != "") {
-                out = out + (out != "" ? " + " : "") + char(34) + run + char(34)
+                e = e + (e != "" ? " + " : "") + q + run + q
                 run = ""
+                n++
             }
-            out = out + (out != "" ? " + " : "") + "char(" + strofreal(b) + ")"
+            e = e + (e != "" ? " + " : "") + "char(" + strofreal(b) + ")"
+            n++
         }
         else run = run + c
+        if (n >= 100 | i == L) {
+            if (run != "") e = e + (e != "" ? " + " : "") + q + run + q
+            out = out \ ("replace " + v + " = " +
+                (rows(out) ? v + " + " : "") + e + " in " + strofreal(obs, "%12.0f"))
+            e = run = ""
+            n = 0
+        }
     }
-    if (run != "") {
-        out = out + (out != "" ? " + " : "") + char(34) + run + char(34)
-    }
-    if (out == "") out = char(34) + char(34)
     return(out)
 }
 
@@ -372,8 +411,7 @@ void _writeinput_emit()
                 v = st_sdata(i, idx[j])
                 if (_writeinput_unsafe(v)) {
                     s = cqo + cqc
-                    fixes = fixes \ ("replace " + vars[j] + " = " +
-                        _writeinput_expr(v) + " in " + strofreal(i))
+                    fixes = fixes \ _writeinput_fix(vars[j], i, v)
                 }
                 else s = cqo + v + cqc
             }

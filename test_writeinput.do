@@ -369,4 +369,27 @@ assert "`r(filename)'" == "`d'/mwe.do"
 erase "`d'/mwe.do"
 rmdir "`d'"
 
+* (15) 3.0.5: every byte in text, long multi-line text, formats, random-number state
+clear
+set obs 256
+gen strL s = "a" + char(_n-1) + "b"
+tempfile o15 g15
+save "`o15'"
+writeinput s using "`g15'.do", replace
+do "`g15'.do"
+cf _all using "`o15'"
+clear
+set obs 1
+gen strL s = 1500*("ab" + char(10))
+save "`o15'", replace
+writeinput s using "`g15'.do", replace
+do "`g15'.do"
+cf _all using "`o15'"
+sysuse auto, clear
+cap noi writeinput price in 1/2, precision(%12.0fc) dryrun
+assert _rc == 120
+loc r0 = c(rngstate)
+writeinput price, sample(3) seed(3) dryrun
+assert c(rngstate) == "`r0'"
+
 di as res "ALL TESTS PASSED"
