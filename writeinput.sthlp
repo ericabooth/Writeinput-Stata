@@ -1,5 +1,5 @@
 {smcl}
-{* version 3.0.6 27dec2026}{...}
+{* version 3.0.7 27dec2026}{...}
 {hline}
 help for {hi:writeinput}
 {hline}
@@ -34,7 +34,7 @@ help for {hi:writeinput}
 {title:Description}
 
 {p 4 4 2}
-{cmd:writeinput} (v3.0.6) generates reproducible Stata
+{cmd:writeinput} (v3.0.7) generates reproducible Stata
 {help input} code from data currently in memory. It is designed for
 sharing "Minimum Working Examples" (MWEs) on forums like Statalist
 or in technical support emails. {cmd:writeinput} requires Stata 16 or later.
@@ -57,7 +57,8 @@ does not end in {cmd:.do}, {cmd:.do} is added. At least one of {cmd:using},
 {cmd:replace} overwrites an existing {it:newfile}. {p_end}
 
 {p 4 8 2}
-{cmd:append} adds the generated code to the end of an existing file. Each
+{cmd:append} adds the generated code to the end of an existing file; it is used
+even if {cmd:replace} is also given. Each
 appended block starts with its own {cmd:clear} line (unless {cmd:noclear} is
 given), so running the whole file leaves the last block's data in memory. {p_end}
 
@@ -95,7 +96,8 @@ the command with r(120). Stata documents a {cmd:float}
 as having about 7 digits of accuracy and a {cmd:double} about 16 (see
 {help datatypes}). Writing a value so that it reads back exactly can take more
 digits than that. Without {cmd:precision()}, every number is written so that it
-reads back exactly: a float with up to 9 significant digits, and a double with
+reads back exactly: a float with {cmd:%12.0g}, or with 8 or 9 significant digits
+when {cmd:%12.0g} would not read back to the same value, and a double with
 {cmd:%21.0g}, or in scientific notation with 17 significant digits when
 {cmd:%21.0g} would not read back to the same value. {p_end}
 
@@ -111,13 +113,15 @@ cannot be read by {cmd:input} even inside compound quotes: values that contain
 a line break, a tab, or another control character, end in a backtick, contain
 a backtick followed by a double quote or a double quote followed by an
 apostrophe, or are not valid UTF-8 (see {help unicode}). The same holds for
-{cmd:/*} or {cmd://} after a value that starts with an apostrophe in the same row. Such a value is written as an empty string in the {cmd:input} block
+{cmd:/*} or {cmd://} after a value that starts with an apostrophe in the same row.
+Such a value is written as an empty string in the {cmd:input} block
 and restored by {cmd:replace} lines after {cmd:end}, so the text still reads
 back exactly. {p_end}
 
 {p 4 8 2}
 {cmd:labels} writes value-labeled numeric variables as their label text.
-Values that have no label text keep their numeric code (as a string). {p_end}
+Values that have no label text keep their numeric code (as a string), and a
+variable whose value label is not defined in memory stays numeric. {p_end}
 
 {p 4 8 2}
 {cmd:dates} writes variables with a date or time format as strings in that
@@ -144,8 +148,8 @@ data. {p_end}
 {p 4 8 2}
 {cmd:sample(}{it:#}{cmd:)} and {cmd:seed(}{it:#}{cmd:)} allow you to write a 
 randomly drawn, reproducible subset of {it:#} observations. {it:#} must not be
-negative; 0 (the default) writes every observation. With {cmd:seed()}, the state
-of your random-number generator is restored afterward. {p_end}
+negative; 0 (the default) writes every observation. {cmd:seed()} takes a positive
+number, and the state of your random-number generator is restored afterward. {p_end}
 
 {p 4 8 2}
 {cmd:generic} renames all output variables to v1, v2, ... so the variable names

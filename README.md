@@ -11,7 +11,7 @@
 
 `writeinput` converts your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
 
-`writeinput` v3.0.6 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. It writes values and variable names; value labels, display formats, and notes are not written.
+`writeinput` v3.0.7 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. It writes values and variable names; value labels, display formats, and notes are not written.
 
 ---
 
@@ -99,6 +99,7 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ## Changes
 
+- **3.0.7** (December 2026): `labels` writes codes without label text with all their digits, and variables whose value label is not defined stay numeric. `append` starts its block on a new line. File names may contain a dollar sign. `seed()` accepts positive numbers only.
 - **3.0.6** (December 2026): Text that is not valid UTF-8 is restored exactly. `varlab` and `note()` accept text that contains comment marks or line breaks.
 - **3.0.5** (December 2026): Text with tabs, control characters, or many lines is restored exactly. `precision()` accepts only formats that `input` can read. `seed()` restores the state of the random-number generator.
 - **3.0.4** (December 2026): A `double` of any size is written so that it reads back exactly. A note says how many rows `maxobs()` leaves out. `sort()` keeps tied rows in their order in the data.

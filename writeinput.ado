@@ -1,6 +1,9 @@
 *! writeinput - advanced dataset-to-input command generator
 *! Eric A. Booth <eric.a.booth@gmail.com>
-*! Version 3.0.6 : Dec 2026
+*! Version 3.0.7 : Dec 2026
+** Version 3.0.7 : Dec 2026 - labels writes codes without label text with all
+**                their digits; append starts its block on a new line; file names
+**                may contain a dollar sign; seed() accepts positive numbers only
 ** Version 3.0.6 : Dec 2026 - text that is not valid UTF-8 is written byte by byte;
 **                varlab and note() accept text with comment marks
 ** Version 3.0.5 : Dec 2026 - strings with tabs and long text of many lines are
@@ -59,7 +62,7 @@ program define _writeinput_body, rclass
         Varlab Generic ]
 
     *-- Handle 'using' and 'dryrun'
-    if "`using'" == "" & "`dryrun'" == "" & "`markdown'" == "" {
+    if `"`macval(using)'"' == "" & "`dryrun'" == "" & "`markdown'" == "" {
         di as err "must specify 'using filename', 'dryrun', or 'markdown'"
         exit 198
     }
@@ -68,16 +71,20 @@ program define _writeinput_body, rclass
         di as err "sample() must be a positive count"
         exit 198
     }
+    if `seed' < 0 {
+        di as err "seed() must be a positive number"
+        exit 198
+    }
 
-    if "`using'" != "" {
+    if `"`macval(using)'"' != "" {
         *-- add .do only when the name does not already end in .do
-        if lower(substr(`"`using'"', -3, .)) != ".do" {
-            loc using `"`using'.do"'
+        if lower(substr(`"`macval(using)'"', -3, .)) != ".do" {
+            loc using `"`macval(using)'.do"'
         }
 
-        cap confirm file `"`using'"'
+        cap confirm file `"`macval(using)'"'
         if !_rc & "`replace'" == "" & "`append'" == "" {
-            di as err "File `using' exists; specify 'replace' or 'append' option"
+            di as err `"File `macval(using)' exists; specify 'replace' or 'append' option"'
             exit 198
         }
     }
@@ -162,12 +169,20 @@ program define _writeinput_body, rclass
         if "`labels'" != "" {
             foreach v in `varlist' {
                 loc lblname : value label `v'
+                *-- a label name with no definition in memory leaves the codes
+                if "`lblname'" != "" {
+                    cap label list `lblname'
+                    if _rc loc lblname ""
+                }
                 if "`lblname'" != "" {
                     *-- values with no label text keep their numeric code
                     *-- (decode alone would turn them into "")
                     tempvar dec
                     decode `v', gen(`dec')
-                    replace `dec' = string(`v') if `dec' == "" & `v' != .
+                    *-- (string() alone would round codes of ten digits)
+                    replace `dec' = cond(float(real(string(`v'))) == float(`v') ///
+                        & (real(string(`v')) == `v' | "`:type `v''" == "float"), ///
+                        string(`v'), string(`v', "%21.0g")) if `dec' == "" & `v' != .
                     drop `v'
                     rename `dec' `v'
                 }
@@ -207,12 +222,12 @@ program define _writeinput_body, rclass
         loc file_mode = cond("`append'" != "", "a", "w")
         noi mata: _writeinput_emit()
 
-        if "`using'" != "" {
-            noi di as smcl _n `"Output file written to: {browse `"`using'"'}"'
+        if `"`macval(using)'"' != "" {
+            noi di as smcl _n `"Output file written to: {browse `"`macval(using)'"'}"'
         }
 
         *-- Post results
-        return local filename "`using'"
+        return local filename `"`macval(using)'"'
         return scalar nobs = _N
         return scalar nvars = `: word count `varlist''
         return local varlist "`varlist'"
@@ -357,13 +372,28 @@ string scalar _writeinput_cmt(string scalar s)
     return(t)
 }
 
+// 1 if the file exists and its last line does not end in a line break
+real scalar _writeinput_nonl(string scalar fn)
+{
+    real scalar   fh
+    string matrix c
+
+    if (!fileexists(fn)) return(0)
+    fh = _fopen(fn, "r")
+    if (fh < 0) return(0)
+    c = J(0, 0, "")
+    if (_fseek(fh, -1, 1) >= 0) c = fread(fh, 1)
+    fclose(fh)
+    return(c != J(0, 0, "") & c != char(10) & c != char(13))
+}
+
 void _writeinput_emit()
 {
     string scalar    fn, dry, md, prec, s, line, cqo, cqc, v
     string rowvector vars
     string colvector fixes
     real rowvector   idx
-    real scalar      fh, scrn, i, j, nv, N, ap
+    real scalar      fh, scrn, i, j, nv, N, ap, nl
 
     fn   = st_local("using")
     dry  = st_local("dryrun")
@@ -379,12 +409,15 @@ void _writeinput_emit()
 
     fh = -1
     if (fn != "") {
+        nl = 0
         if (st_local("file_mode") == "w") (void) _unlink(fn)
+        else nl = _writeinput_nonl(fn)
         fh = _fopen(fn, st_local("file_mode"))
         if (fh < 0) {
             errprintf("file %s could not be opened\n", fn)
-            exit(error(603))
+            exit(603)
         }
+        if (nl) fput(fh, "")
     }
 
     // screen-only decorations
