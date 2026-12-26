@@ -1,13 +1,13 @@
 # writeinput for Stata
 
-**Advanced dataset-to-input command generator for reproducible research and technical support.**
+**Writes the data in memory as an `input` command that another person can run.**
 
 [![Stata Version](https://img.shields.io/badge/Stata-16+-blue.svg)](https://www.stata.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 🚀 Overview
+## Overview
 
 `writeinput` converts your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
 
@@ -15,7 +15,7 @@
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 - **High Precision:** Integers, floats, and doubles read back exactly. `precision(hex)` writes every numeric variable in hexadecimal (`%21x`), which shows every bit.
 - **Extended Missings:** Automatically detects and preserves Stata's extended missing values (`.a` through `.z`).
@@ -26,7 +26,7 @@
 
 ---
 
-## 🛠️ Installation
+## Installation
 
 Requires Stata 16 or later.
 
@@ -48,7 +48,7 @@ and `writeinput.sthlp` into your `personal/w/` folder.
 
 ---
 
-## 📖 Usage Examples
+## Usage Examples
 
 ### 1. The "Statalist Snippet"
 Print a reproducible snippet in the Results window, with value labels written as text:
@@ -73,7 +73,7 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ---
 
-## ⚙️ Options Summary
+## Options Summary
 
 | Option | Description |
 | :--- | :--- |
@@ -97,7 +97,7 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 
 ---
 
-## 📝 Changes
+## Changes
 
 - **3.0.5** (December 2026): Text with tabs, control characters, or many lines is restored exactly. `precision()` accepts only formats that `input` can read. `seed()` restores the state of the random-number generator.
 - **3.0.4** (December 2026): A `double` of any size is written so that it reads back exactly. A note says how many rows `maxobs()` leaves out. `sort()` keeps tied rows in their order in the data.
@@ -114,7 +114,7 @@ Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata
 A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
 <https://ericabooth.github.io/applied-evaluation-stata/>
 
-## 👤 Author
+## Author
 
 **Eric A. Booth**
 - 🏛️ Sr Researcher, Texas 2036
@@ -122,5 +122,5 @@ A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Pr
 - 🌐 [www.eric-booth.com](http://www.eric-booth.com)
 - 💼 [GitHub Profile](https://github.com/ericabooth)
 
-## 📄 License
+## License
 This project is licensed under the MIT License; see the [LICENSE](LICENSE) file for details.
