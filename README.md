@@ -1,6 +1,6 @@
 # writeinput for Stata
 
-**Writes the data in memory as an `input` command that another person can run.**
+`writeinput` writes the data in memory as an `input` command that another person can run.
 
 [![Stata Version](https://img.shields.io/badge/Stata-16+-blue.svg)](https://www.stata.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -9,20 +9,20 @@
 
 ## Overview
 
-`writeinput` converts your current Stata data (or a filtered subset) into a self-contained, reproducible `input` command block. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org), Stack Overflow, or in technical support requests.
+Use `writeinput` when you need to share a small dataset as code. An `input` block is the usual way to share Minimum Working Examples (MWEs) on forums like [Statalist](https://www.statalist.org) and Stack Overflow, or in technical support requests. The block contains the data, so the other person needs no separate file. You can write your current data or a filtered subset.
 
-`writeinput` v3.0.7 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. It writes values and variable names; value labels, display formats, and notes are not written.
+`writeinput` v3.0.7 writes strings so that quotes, `$`, and backticks are kept, and it writes numbers so that they read back exactly. It writes values and variable names. It does not write value labels, display formats, or notes.
 
 ---
 
-## Key Features
+## Features
 
-- **High Precision:** Integers, floats, and doubles read back exactly. `precision(hex)` writes every numeric variable in hexadecimal (`%21x`), which shows every bit.
-- **Extended Missings:** Automatically detects and preserves Stata's extended missing values (`.a` through `.z`).
-- **Safe Strings:** Uses compound double quotes (`` `" "' ``) to wrap all string data, so internal quotes, `$`, and backticks survive. The few values `input` cannot read even then (line breaks, tabs and other control characters, a trailing backtick, a `` `" `` or `"'` pair inside, text that is not valid UTF-8, or `/*` or `//` after a value that starts with an apostrophe) are restored by `replace` lines after `end`.
-- **Workflow Integration:** Full support for Stata **Frames**, `if/in` qualifiers, and random `sample` drawing.
-- **Metadata Preservation:** Optionally embed variable labels as comments and decode value labels into the example.
-- **Output Targets:** Write to a `.do` file, the results window (`dryrun`), or as a fenced code block for GitHub/Markdown (`markdown`).
+- Integers, floats, and doubles read back exactly. `precision(hex)` writes every numeric variable in hexadecimal (`%21x`), which shows every bit.
+- Extended missing values (`.a` through `.z`) are kept.
+- String values are written in compound double quotes (`` `" "' ``), so quotes, `$`, and backticks inside them are kept. The few values `input` cannot read even then (line breaks, tabs and other control characters, a trailing backtick, a `` `" `` or `"'` pair inside, text that is not valid UTF-8, or `/*` or `//` after a value that starts with an apostrophe) are restored by `replace` lines after `end`.
+- You can write data from another Stata frame, limit the rows with `if` and `in`, or draw a random sample with `sample()`.
+- `varlab` adds variable labels as comments, and `labels` writes value labels as text in place of the codes.
+- The output can go to a `.do` file or to the Results window (`dryrun`), and `markdown` puts it in a fenced code block for GitHub/Markdown.
 
 ---
 
@@ -50,22 +50,22 @@ and `writeinput.sthlp` into your `personal/w/` folder.
 
 ## Usage Examples
 
-### 1. The "Statalist Snippet"
+### 1. A snippet for Statalist
 Print a reproducible snippet in the Results window, with value labels written as text:
 ```stata
 sysuse auto, clear
 writeinput make mpg price foreign in 1/5, labels dryrun markdown
 ```
 
-### 2. The "Technical Support" Export
-Export high-precision data with extended missings to a shared `.do` file:
+### 2. A file for technical support
+Write data with extended missing values to a `.do` file, with all numbers in hexadecimal:
 ```stata
 * Assume 'inc' has extended missing values
 writeinput id year inc using "support_example.do", precision(hex) replace
 ```
 
-### 3. Anonymized Random Sample
-Create an anonymized, sorted random sample for a public issue report:
+### 3. A random sample with anonymous variable names
+Write a sorted random sample for a public issue report, with the variables renamed `v1`, `v2`, and so on:
 ```stata
 webuse nlswork, clear
 writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
@@ -91,9 +91,9 @@ writeinput age ln_wage race, sample(20) seed(123) sort(age) generic markdown
 | `maxobs(#)` | Cap the number of rows (default 500; 0 removes the cap). A note says when rows are left out. |
 | `sort(varlist)` | Sort the rows before writing. Tied rows stay in their order in the data. |
 | `sample(#)` / `seed(#)` | Write a reproducible random subset of # rows. |
-| `varlab` | Embed variable labels as comments. |
+| `varlab` | Write variable labels as comments. |
 | `generic` | Anonymize variables as v1, v2, ... (with `varlab`, the real labels are still written). |
-| `frame(name)` | Pull data from another Stata frame. The varlist, `if`, `in`, and `sort()` refer to that frame, and you stay in your current frame, even if the command fails. |
+| `frame(name)` | Write data from another Stata frame. The varlist, `if`, `in`, and `sort()` refer to that frame, and you stay in your current frame, even if the command fails. |
 
 ---
 
