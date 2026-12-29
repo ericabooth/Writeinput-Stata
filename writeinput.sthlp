@@ -4,7 +4,7 @@
 help for {hi:writeinput}
 {hline}
 
-{title:Advanced dataset-to-input command generator}
+{title:Write the data in memory as an input command}
 
 {p 4 8 2} 
 {cmd:writeinput}
@@ -34,17 +34,16 @@ help for {hi:writeinput}
 {title:Description}
 
 {p 4 4 2}
-{cmd:writeinput} (v3.0.7) generates reproducible Stata
-{help input} code from data currently in memory. It is designed for
-sharing "Minimum Working Examples" (MWEs) on forums like Statalist
-or in technical support emails. {cmd:writeinput} requires Stata 16 or later.
+{cmd:writeinput} (v3.0.7) writes the data in memory as an {help input}
+command that another person can run. Use it to share a "Minimum Working
+Example" (MWE) on a forum such as Statalist or in a technical support email. {cmd:writeinput} requires Stata 16 or later.
 It writes values and variable names. Value labels, display formats, notes, and
 the sort order are not written; {cmd:labels} and {cmd:varlab} add the label text.
 
 {p 4 4 2}
-Compared to versions 1.x and 2.x, this version adds handling of data precision
-(hexadecimal support), extended missing values (.a-.z), and Stata 16+ features
-such as {help frames}.
+Compared with versions 1.x and 2.x, this version adds control of numeric
+precision (including hexadecimal), extended missing values (.a-.z), and
+Stata 16+ features such as {help frames}.
 
 {title:Output Options}
 
@@ -84,7 +83,7 @@ layer of outer quotes is removed, so {cmd:header("** Project X")} and
 {cmd:end}. One layer of outer quotes is removed, and comment marks are written
 as under {cmd:varlab}. {p_end}
 
-{title:Robustness & Correctness Options}
+{title:Options for Values}
 
 {p 4 8 2}
 {cmd:precision(}{it:str}{cmd:)} controls numeric precision. {cmd:precision(hex)}
@@ -102,11 +101,10 @@ when {cmd:%12.0g} would not read back to the same value, and a double with
 {cmd:%21.0g} would not read back to the same value. {p_end}
 
 {p 4 8 2}
-{it:Extended Missings}: The command automatically detects and preserves 
-extended missing values (.a, .b, ..., .z). {p_end}
+The command keeps extended missing values (.a, .b, ..., .z) as they are. {p_end}
 
 {p 4 8 2}
-{it:String Escaping}: All string values are wrapped in
+String values are written in
 compound double quotes ({cmd:`"}...{cmd:"'}), so internal double quotes,
 apostrophes, dollar signs, and backticks are written verbatim. A few values
 cannot be read by {cmd:input} even inside compound quotes: values that contain
@@ -127,7 +125,7 @@ variable whose value label is not defined in memory stays numeric. {p_end}
 {cmd:dates} writes variables with a date or time format as strings in that
 format. {p_end}
 
-{title:Feature Options}
+{title:Options for Rows and Variables}
 
 {p 4 8 2}
 {cmd:maxobs(}{it:#}{cmd:)} caps the number of rows written (default 500). 
@@ -135,7 +133,7 @@ Set to 0 to disable the limit. When rows are left out, a note in the Results
 window and a comment in the generated code say so. {p_end}
 
 {p 4 8 2}
-{cmd:varlab} embeds variable labels as comments directly above the {cmd:input} line.
+{cmd:varlab} writes variable labels as comments directly above the {cmd:input} line.
 With {cmd:generic}, the comments still show the real labels. A line break in a
 label is written as a blank, {cmd:/*} as {cmd:/ *}, and {cmd:///} as {cmd:// /}, so that
 the generated code runs. {p_end}
@@ -146,9 +144,10 @@ before writing. Rows that tie on those variables stay in the order they have in 
 data. {p_end}
 
 {p 4 8 2}
-{cmd:sample(}{it:#}{cmd:)} and {cmd:seed(}{it:#}{cmd:)} allow you to write a 
-randomly drawn, reproducible subset of {it:#} observations. {it:#} must not be
-negative; 0 (the default) writes every observation. {cmd:seed()} takes a positive
+{cmd:sample(}{it:#}{cmd:)} and {cmd:seed(}{it:#}{cmd:)} write a
+randomly drawn, reproducible subset of the observations. {cmd:sample()} sets the
+number of observations. It must not be negative; 0 (the default) writes every
+observation. {cmd:seed()} takes a positive
 number, and the state of your random-number generator is restored afterward. {p_end}
 
 {p 4 8 2}
@@ -156,8 +155,7 @@ number, and the state of your random-number generator is restored afterward. {p_
 do not reveal the source; the values are written unchanged. {p_end}
 
 {p 4 8 2}
-{cmd:frame(}{it:name}{cmd:)} allows you to pull data from a specific Stata 16+ 
-frame without leaving your current workspace. The {it:varlist}, {cmd:if}, {cmd:in}, 
+{cmd:frame(}{it:name}{cmd:)} writes data from another frame. The {it:varlist}, {cmd:if}, {cmd:in}, 
 and {cmd:sort()} all refer to the variables in frame {it:name}, which need not exist 
 in the current frame. You remain in your current frame afterward, even if 
 {cmd:writeinput} stops with an error. {p_end}
@@ -206,4 +204,4 @@ Booth, E. A., and E. Teas.  January 2027.
 
 {title:Also see}
 
-{p 4 8 2}On-line:  help for {help input}, {help dataex}, {help frames}
+{p 4 8 2}On-line:  help for {help input}, {help dataex}, {help frames}{p_end}
